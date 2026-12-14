@@ -25,11 +25,20 @@ finalized template at `/Users/majianqiang/.gemini/antigravity/scratch/typst-kit/
 
 ## Standard Workflow
 
-1. Create a `.typ` file importing `personal-mdpi.typ` (referencing `/Users/majianqiang/.gemini/antigravity/scratch/typst-kit/personal-mdpi.typ` via `--root` or local copy), starting with the top-level `#let config = (...)` block (`preset: "wenkai"` by default; switch to `"serif"` when formal journal output is requested).
-2. Use `#callout(title: [...])[...]` for key takeaways and `#stat-table(...)` for borderless 3-line statistical tables (do NOT repeat `"表 1："` inside `caption`, as Typst auto-numbers Chinese tables; leave a space before `(` after math subscripts like `T_"MZI" (lambda)`).
-3. Compile and visually verify:
+1. Create a `.typ` file importing `personal-mdpi.typ` (`personal-mdpi`, `callout`, `stat-table`, `wide`) by referencing `/Users/majianqiang/.gemini/antigravity/scratch/typst-kit/personal-mdpi.typ` via `--root` or local copy, starting with the top-level `#let config = (...)` block (`preset: "wenkai"` by default; switch to `"serif"` when formal journal output is requested; use `colors: (:)` for pure black default).
+2. **Tables & Cross-References**:
+   - Use `#stat-table(...)` for borderless 3-line statistical tables (it automatically sets `par(justify: false)` to avoid stretched headers/cells).
+   - When referencing a table via `@tbl:id`, wrap `#stat-table(..., caption: none)` inside an outer `#figure(kind: table, ..., caption: [...]) <tbl:id>` because `stat-table` uses `context`.
+   - Do NOT repeat `"表 1："` or `"图 1："` inside `caption`, as `lang: "zh"` auto-numbers figures/tables.
+   - Leave a space before `(` after math subscripts like `T_"MZI" (lambda)`.
+   - Wrap short bullet lists containing long inline `` `raw` `` code spans in `#[ #set par(justify: false) ... ]` to avoid stretched Chinese character spacing.
+3. **Publication-Grade Monochrome Charts (Data Reports)**:
+   - Match the report's visual system: `Palatino` serif font, pure-black/grayscale palette (`#000000`, `#444444`, `#808080`, `#EAEAEA`) paired with distinct line styles (`-`, `--`, `-.`) and markers, direct end-of-line labels, no top/right spines, exported as vector SVG (`svg.fonttype: "path"`) + PNG preview.
+   - Always inspect each generated chart PNG via `read_file` before embedding to catch clipped labels or overlapping annotations.
+   - On Page 2+ (where the left `4.3cm` margin is free), wrap dual-panel figures or wide tables in `#wide[...]` (`width: 86%–94%`) for editorial magazine-grade proportions.
+4. **Compile & Mandatory Page-by-Page Visual QA**:
    ```bash
    typst compile <doc>.typ <doc>.pdf
-   pdftoppm -png -r 140 <doc>.pdf /tmp/typst_check
+   pdftoppm -png -r 150 <doc>.pdf /tmp/typst_check
    ```
-   Always inspect the rendered PNG page(s) via `read_file` to guarantee zero warnings, clean CJK-Latin balance, and no orphan 1–2 line overflow pages before handing back the PDF.
+   Always inspect **every** rendered PNG page via `read_file` before delivering — never stop at exit code 0. Fix orphan 1–3 line spillover pages, large awkward bottom gaps, stretched table/code lines, or clipped chart labels until every page is visually balanced.

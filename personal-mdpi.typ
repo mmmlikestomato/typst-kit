@@ -57,7 +57,7 @@
   ]
 }
 
-// 统计数据三线表（去竖线、文字左对齐/数字右对齐、支持重点行微灰高亮）
+// 统计数据三线表（去竖线、自动关闭两端对齐防拉宽、支持重点行微灰高亮）
 #let stat-table(
   columns: auto,
   align: auto,
@@ -68,30 +68,36 @@
 ) = context {
   let c = _color-state.get()
   let total-rows = rows.len()
-  let tbl = table(
-    columns: columns,
-    align: align,
-    stroke: (_, y) => (
-      top: if y == 0 { 1.2pt + c.primary } else if y == 1 { 0.75pt + c.primary } else { 0.35pt + c.rule },
-      bottom: if y == total-rows { 1.2pt + c.primary } else { none },
-    ),
-    fill: (_, y) => if y == 0 {
-      c.tint-strong
-    } else if (y - 1) in highlight-rows {
-      c.highlight
-    } else {
-      none
-    },
-    inset: (x: 7pt, y: 6pt),
-    table.header(..headers.map(h => text(weight: "bold", fill: c.primary, size: 9pt)[#h])),
-    ..rows.flatten(),
-  )
+  let tbl = {
+    set par(justify: false, leading: 0.55em)
+    table(
+      columns: columns,
+      align: align,
+      stroke: (_, y) => (
+        top: if y == 0 { 1.2pt + c.primary } else if y == 1 { 0.75pt + c.primary } else { 0.35pt + c.rule },
+        bottom: if y == total-rows { 1.2pt + c.primary } else { none },
+      ),
+      fill: (_, y) => if y == 0 {
+        c.tint-strong
+      } else if (y - 1) in highlight-rows {
+        c.highlight
+      } else {
+        none
+      },
+      inset: (x: 7pt, y: 6pt),
+      table.header(..headers.map(h => text(weight: "bold", fill: c.primary, size: 9pt)[#h])),
+      ..rows.flatten(),
+    )
+  }
   if caption != none {
     figure(tbl, caption: caption)
   } else {
     tbl
   }
 }
+
+// 第 2 页及以后跨左侧留白的通栏容器（适合双栏数据图与宽表）
+#let wide(body) = pad(left: -4.3cm, body)
 
 #let personal-mdpi(
   // --- 字体预设："wenkai"（默认，霞鹜文楷） | "serif"（正式出版，思源宋体） ---
@@ -125,7 +131,7 @@
   abstract: none,
   body,
 ) = {
-  let c = _default-colors + colors
+  let c = if type(colors) == dictionary { _default-colors + colors } else { _default-colors }
   _color-state.update(c)
 
   let fp = if preset in _font-presets { _font-presets.at(preset) } else { _font-presets.wenkai }

@@ -10,7 +10,7 @@ A minimalist, pure-black monochrome **Typst** template for bilingual (Chinese + 
 - **Two Built-In Font Presets** (1-word switch via `preset:`):
   - **`"wenkai"` (Default)**: `Palatino` + `霞鶩文楷` (`LXGW WenKai`) — warm, readable humanist feel for daily notes and deep reading.
   - **`"serif"` (Formal)**: `Palatino` + `Noto Serif CJK SC` (思源宋体) — classic archival journal feel for formal submissions.
-- **Built-In Components**: `#callout(title: [...])[...]` highlight block & `#stat-table(...)` borderless 3-line statistical table.
+- **Built-In Components**: `#callout(title: [...])[...]` highlight block, `#stat-table(...)` borderless 3-line statistical table (auto-unjustified to prevent stretched headers/numbers), and `#wide[...]` full-width container for Page 2+ dual-panel figures & wide tables.
 - **Agent-Ready**: Includes `SKILL.md` for seamless Antigravity / AI Agent PDF generation.
 
 ---
